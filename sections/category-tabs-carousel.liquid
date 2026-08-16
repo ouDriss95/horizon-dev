@@ -1,0 +1,295 @@
+{{ 'category-tabs-carousel.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'category-tabs-carousel.js' | asset_url }}" defer="defer"></script>
+
+{% liquid
+  assign section_id = section.id
+  assign max_products = section.settings.max_products | default: 12
+%}
+
+<category-tabs-carousel
+  id="category-tabs-carousel-{{ section_id }}"
+  class="category-tabs-carousel"
+  style="
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="page-width">
+    {% if section.settings.show_accent_line %}
+      <div class="category-tabs-carousel__accent-line"></div>
+    {% endif %}
+
+    <div class="category-tabs-carousel__header">
+      {% if section.settings.title != blank %}
+        <h2 class="category-tabs-carousel__title">{{ section.settings.title | escape }}</h2>
+      {% endif %}
+
+      <div class="category-tabs-carousel__subrow">
+        <div class="category-tabs-carousel__tabs" role="tablist">
+          {% for block in section.blocks %}
+            {% assign tab_name = block.settings.title | default: block.settings.collection.title | default: 'Category' %}
+            <button
+              type="button"
+              class="category-tabs-carousel__tab-btn{% if forloop.first %} is-active{% endif %}"
+              data-tab-target="{{ block.id }}"
+              role="tab"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {{ tab_name | escape }}
+            </button>
+          {% endfor %}
+        </div>
+
+        {% if section.settings.shop_all_link != blank %}
+          <a href="{{ section.settings.shop_all_link }}" class="category-tabs-carousel__shop-all">
+            {{ section.settings.shop_all_text | default: 'SHOP ALL' | escape }}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="category-tabs-carousel__panels">
+      {% for block in section.blocks %}
+        {% assign collection = block.settings.collection %}
+
+        <div
+          id="tab-panel-{{ block.id }}"
+          class="category-tabs-carousel__panel{% if forloop.first %} is-active{% endif %}"
+          role="tabpanel"
+        >
+          <div class="category-tabs-carousel__grid-wrapper">
+            <div class="category-tabs-carousel__grid">
+              {% if collection != blank and collection.products.size > 0 %}
+                {% for product in collection.products limit: max_products %}
+                  <div class="cat-card">
+                    <div class="cat-card__media-wrapper">
+                      {% if product.tags contains 'bestseller' or product.tags contains 'Best Seller' or forloop.index == 3 %}
+                        <span class="cat-card__badge">BEST SELLER</span>
+                      {% endif %}
+                      <a href="{{ product.url }}">
+                        {% if product.featured_image %}
+                          <img
+                            src="{{ product.featured_image | image_url: width: 600 }}"
+                            alt="{{ product.title | escape }}"
+                            class="cat-card__image"
+                            loading="lazy"
+                            width="300"
+                            height="300"
+                          >
+                        {% else %}
+                          {{ 'product-1' | placeholder_svg_tag: 'cat-card__image' }}
+                        {% endif %}
+                      </a>
+                    </div>
+
+                    <div class="cat-card__info">
+                      <div class="cat-card__vendor">
+                        {{ block.settings.vendor_tag | default: product.vendor | default: 'C2:1PRO' }}
+                      </div>
+                      <a href="{{ product.url }}" class="cat-card__title">
+                        {{ product.title | escape }}
+                      </a>
+                      <div class="cat-card__description">
+                        {{ product.type | default: 'Energy product' }}
+                      </div>
+                      <div class="cat-card__price">
+                        {{ product.price | money }}
+                      </div>
+
+                      {% if product.available %}
+                        {% form 'product', product, id: nil, class: 'cat-card__form' %}
+                          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                          <button type="submit" class="cat-card__button">
+                            ADD TO CART
+                          </button>
+                        {% endform %}
+                      {% else %}
+                        <button type="button" class="cat-card__button" disabled>
+                          SOLD OUT
+                        </button>
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                {% comment %} Placeholder items for Theme Editor demo {% endcomment %}
+                {% for i in (1..6) %}
+                  <div class="cat-card">
+                    <div class="cat-card__media-wrapper">
+                      {% if i == 3 %}
+                        <span class="cat-card__badge">BEST SELLER</span>
+                      {% endif %}
+                      {{ 'product-' | append: i | placeholder_svg_tag: 'cat-card__image' }}
+                    </div>
+                    <div class="cat-card__info">
+                      <div class="cat-card__vendor">
+                        {% cycle 'C2:1PRO', 'C2:1PRO', 'C2:1PRO', 'Pre-Sport' %}
+                      </div>
+                      <a href="#" class="cat-card__title">
+                        {% cycle 'Carbo Gel Orange', 'Carbo Bar Brownie', 'Carbo Gel Lemon + Sodium', 'Magic Cherry' %}
+                      </a>
+                      <div class="cat-card__description">
+                        {% cycle 'Energy gel · citrus flavour', 'Energy bar', 'Energy gel · with electrolytes', 'Pre-race concentrate' %}
+                      </div>
+                      <div class="cat-card__price">
+                        {% cycle '€2.95', '€2.95', '€2.95', '€36.00' %}
+                      </div>
+                      <button type="button" class="cat-card__button">
+                        ADD TO CART
+                      </button>
+                    </div>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            <!-- Floating Pagination Controls -->
+            <div class="category-tabs-carousel__controls">
+              <button
+                type="button"
+                class="category-tabs-carousel__control-btn category-tabs-carousel__control-btn--prev"
+                aria-label="Previous slide"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <span class="category-tabs-carousel__counter">1 / {{ collection.products.size | default: 6 }}</span>
+              <button
+                type="button"
+                class="category-tabs-carousel__control-btn category-tabs-carousel__control-btn--next"
+                aria-label="Next slide"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</category-tabs-carousel>
+
+{% schema %}
+{
+  "name": "Category Tabs Carousel",
+  "tag": "section",
+  "class": "section-category-tabs-carousel",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_accent_line",
+      "label": "Show top accent line",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Shop by categories"
+    },
+    {
+      "type": "text",
+      "id": "shop_all_text",
+      "label": "'Shop all' button label",
+      "default": "SHOP ALL"
+    },
+    {
+      "type": "url",
+      "id": "shop_all_link",
+      "label": "'Shop all' link target"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "default": 12,
+      "label": "Max products per category"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_tab",
+      "name": "Collection Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tab Label (e.g. Carbs)",
+          "info": "Overrides collection name if set"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "vendor_tag",
+          "label": "Red category tag override (e.g. C2:1PRO)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Tabs Carousel",
+      "blocks": [
+        {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Carbs"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Hydration"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Protein"
+          }
+        },
+        {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Supplements"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

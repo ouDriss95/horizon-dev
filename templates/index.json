@@ -633,10 +633,55 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "category_tabs_carousel_hHKr3c": {
+      "type": "category-tabs-carousel",
+      "blocks": {
+        "collection_tab_4BXwr4": {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Carbs",
+            "collection": "featured",
+            "vendor_tag": ""
+          }
+        },
+        "collection_tab_CctEib": {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Hydration",
+            "collection": "ontique",
+            "vendor_tag": ""
+          }
+        },
+        "collection_tab_aN9fKF": {
+          "type": "collection_tab",
+          "settings": {
+            "title": "Protein",
+            "collection": "wood",
+            "vendor_tag": ""
+          }
+        }
+      },
+      "block_order": [
+        "collection_tab_4BXwr4",
+        "collection_tab_CctEib",
+        "collection_tab_aN9fKF"
+      ],
+      "name": "Category Tabs Carousel",
+      "settings": {
+        "show_accent_line": true,
+        "title": "Shop by categories",
+        "shop_all_text": "SHOP ALL",
+        "shop_all_link": "",
+        "max_products": 12,
+        "padding_top": 40,
+        "padding_bottom": 60
+      }
     }
   },
   "order": [
     "slideshow_TcERY9",
-    "product_list_fa6P9H"
+    "product_list_fa6P9H",
+    "category_tabs_carousel_hHKr3c"
   ]
 }
