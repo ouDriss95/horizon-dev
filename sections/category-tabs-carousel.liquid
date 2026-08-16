@@ -6,15 +6,18 @@
   assign max_products = section.settings.max_products | default: 12
 %}
 
-<category-tabs-carousel
-  id="category-tabs-carousel-{{ section_id }}"
-  class="category-tabs-carousel"
+<div
+  class="section section--{{ section.settings.section_width | default: 'page-width' }} spacing-style"
   style="
     padding-top: {{ section.settings.padding_top }}px;
     padding-bottom: {{ section.settings.padding_bottom }}px;
   "
 >
-  <div class="page-width">
+  <category-tabs-carousel
+    id="category-tabs-carousel-{{ section_id }}"
+    class="category-tabs-carousel"
+  >
+    <div>
     {% if section.settings.show_accent_line %}
       <div class="category-tabs-carousel__accent-line"></div>
     {% endif %}
@@ -174,8 +177,8 @@
         </div>
       {% endfor %}
     </div>
-  </div>
-</category-tabs-carousel>
+  </category-tabs-carousel>
+</div>
 
 {% schema %}
 {
@@ -183,6 +186,22 @@
   "tag": "section",
   "class": "section-category-tabs-carousel",
   "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
     {
       "type": "checkbox",
       "id": "show_accent_line",
