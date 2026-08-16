@@ -14,7 +14,7 @@
       show_arrows: false,
       arrows_on_media: true,
       controls_on_media: true,
-      pagination_position: 'center',
+      pagination_position: section.settings.pagination_position,
       icon_style: section.settings.icons_style
     -%}
   {% endcapture %}
@@ -374,6 +374,27 @@
         }
       ],
       "default": "dots"
+    },
+    {
+      "type": "select",
+      "id": "pagination_position",
+      "label": "t:settings.position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.right"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.slideshow_controls_style != 'none' }}"
     },
     {
       "type": "checkbox",

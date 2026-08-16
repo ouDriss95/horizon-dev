@@ -25,6 +25,16 @@
       assign class = 'color-custom-' | append: block.id
     endif
   %}
+  {% if block_index == 0 %}
+    {% style %}
+      .shopify-section-{{ section.id }} {
+        {% render 'spacing-style', settings: block_settings %}
+        --slide-padding-inline-start: var(--padding-inline-start);
+        --slide-padding-inline-end: var(--padding-inline-end);
+      }
+    {% endstyle %}
+  {% endif %}
+
   {% if section.settings.slide_height == 'adapt_image' and block_index == 0 and preview_image != blank %}
     {%
       # Great example of why it can be helpful for a section to be able to read the settings of its direct child blocks.

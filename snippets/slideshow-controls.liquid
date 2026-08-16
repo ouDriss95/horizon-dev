@@ -305,11 +305,11 @@
     }
 
     &[pagination-position='right'] {
-      right: 0;
+      right: var(--slide-content-right, var(--slide-padding-inline-end, 0px));
     }
 
     &[pagination-position='left'] {
-      left: 0;
+      left: var(--slide-content-left, var(--slide-padding-inline-start, 0px));
     }
 
     &[pagination-position='center'] {
@@ -360,7 +360,7 @@
 
   .slideshow-controls__dots {
     gap: 0.6rem;
-    padding: var(--padding-sm) var(--padding-lg);
+    padding: var(--padding-sm) 0; /* adjust padding to align with the h3 container */
     border-radius: 3rem;
     overflow: hidden;
 
@@ -411,6 +411,16 @@
     &:only-child {
       margin-inline: auto;
     }
+  }
+
+  slideshow-controls[pagination-position='left'] :is(.slideshow-controls__dots, .slideshow-controls__counter) {
+    margin-inline-start: 0;
+    margin-inline-end: auto;
+  }
+
+  slideshow-controls[pagination-position='right'] :is(.slideshow-controls__dots, .slideshow-controls__counter) {
+    margin-inline-start: auto;
+    margin-inline-end: 0;
   }
 
   .slideshow-controls__counter {

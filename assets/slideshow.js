@@ -430,6 +430,8 @@ export class Slideshow extends Component {
 
     if (previous) previous.disabled = Boolean(!this.infinite && value === 0);
     if (next) next.disabled = Boolean(!this.infinite && slides && this.nextIndex >= slides.length);
+
+    this.#updateDotsAlignment();
   }
 
   get infinite() {
@@ -584,6 +586,7 @@ export class Slideshow extends Component {
             visibleSlidesAmount = 1;
           }
         }
+        this.#updateDotsAlignment();
       });
 
       this.#resizeObserver = new ResizeObserver(async () => {
@@ -596,6 +599,8 @@ export class Slideshow extends Component {
         if (this.hasAttribute('auto-hide-controls')) {
           this.#updateControlsVisibility();
         }
+
+        this.#updateDotsAlignment();
       });
 
       this.#resizeObserver.observe(this.refs.slideshowContainer);
@@ -844,6 +849,29 @@ export class Slideshow extends Component {
     if (!(slideshowControls instanceof HTMLElement)) return;
 
     slideshowControls.hidden = scroller.scrollWidth <= scroller.offsetWidth;
+  }
+
+  #updateDotsAlignment() {
+    const slideshowControls = this.querySelector('slideshow-controls[pagination-position="left"], slideshow-controls[pagination-position="right"]');
+    if (!slideshowControls) return;
+
+    const slides = this.refs.slides || Array.from(this.querySelectorAll('slideshow-slide'));
+    const currentSlide = slides[this.current] || this.querySelector('slideshow-slide[aria-hidden="false"]') || slides[0];
+    if (!currentSlide) return;
+
+    const contentContainer = currentSlide.querySelector('.group-block-content') || currentSlide.querySelector('.slide__content');
+    if (!contentContainer) return;
+
+    const componentRect = this.getBoundingClientRect();
+    const contentRect = contentContainer.getBoundingClientRect();
+
+    if (!componentRect.width) return;
+
+    const leftOffset = Math.max(0, contentRect.left - componentRect.left);
+    const rightOffset = Math.max(0, componentRect.right - contentRect.right);
+
+    this.style.setProperty('--slide-content-left', `${leftOffset}px`);
+    this.style.setProperty('--slide-content-right', `${rightOffset}px`);
   }
 
   /**
