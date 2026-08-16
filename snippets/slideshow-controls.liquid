@@ -353,57 +353,57 @@
     }
   }
 
-  slideshow-controls:has(.slideshow-controls__dots),
   slideshow-component[autoplay] slideshow-controls {
     mix-blend-mode: difference;
   }
 
   .slideshow-controls__dots {
-    gap: 10px;
+    gap: 8px;
     padding: 0;
     border-radius: 0;
     overflow: visible;
 
     button {
-      width: 30px;
+      width: 40px;
       height: 24px;
       margin: 0;
       font-size: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: width 0.25s ease;
+      flex-shrink: 0;
 
       &::after {
         content: '';
         display: block;
-        width: 100%;
+        width: 20px;
         height: 5px;
         border-radius: 3px;
         background-color: var(--color-active, var(--color-foreground, #fff));
         opacity: 0.45;
         box-shadow: none;
-        transition: opacity 0.25s ease;
-
-        &:hover {
-          opacity: 0.75;
-        }
+        transition: width 0.25s ease, opacity 0.25s ease;
       }
 
-      &[aria-selected='true'] {
-        width: 58px;
+      &:hover::after {
+        opacity: 0.75;
+      }
 
-        &::after {
-          opacity: 1;
-          box-shadow: none;
-        }
+      &[aria-selected='true']::after {
+        width: 40px;
+        opacity: 1;
+        box-shadow: none;
       }
 
       @media screen and (max-width: 749px) {
-        width: 16px;
+        width: 28px;
 
-        &[aria-selected='true'] {
-          width: 36px;
+        &::after {
+          width: 14px;
+        }
+
+        &[aria-selected='true']::after {
+          width: 28px;
         }
       }
     }

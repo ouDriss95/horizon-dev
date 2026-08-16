@@ -862,13 +862,13 @@ export class Slideshow extends Component {
     const contentContainer = currentSlide.querySelector('.group-block-content') || currentSlide.querySelector('.slide__content');
     if (!contentContainer) return;
 
-    const componentRect = this.getBoundingClientRect();
+    const slideRect = currentSlide.getBoundingClientRect();
     const contentRect = contentContainer.getBoundingClientRect();
 
-    if (!componentRect.width) return;
+    if (!slideRect.width) return;
 
-    const leftOffset = Math.max(0, contentRect.left - componentRect.left);
-    const rightOffset = Math.max(0, componentRect.right - contentRect.right);
+    const leftOffset = Math.max(0, contentRect.left - slideRect.left);
+    const rightOffset = Math.max(0, slideRect.right - contentRect.right);
 
     this.style.setProperty('--slide-content-left', `${leftOffset}px`);
     this.style.setProperty('--slide-content-right', `${rightOffset}px`);
