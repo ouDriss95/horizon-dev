@@ -856,13 +856,15 @@ export class Slideshow extends Component {
     if (!slideshowControls) return;
 
     const slides = this.refs.slides || Array.from(this.querySelectorAll('slideshow-slide'));
-    const currentSlide = slides[this.current] || this.querySelector('slideshow-slide[aria-hidden="false"]') || slides[0];
-    if (!currentSlide) return;
+    // Always use the first slide as the reference so the dots stay fixed
+    // regardless of which slide is currently active.
+    const referenceSlide = slides[0];
+    if (!referenceSlide) return;
 
-    const contentContainer = currentSlide.querySelector('.group-block-content') || currentSlide.querySelector('.slide__content');
+    const contentContainer = referenceSlide.querySelector('.group-block-content') || referenceSlide.querySelector('.slide__content');
     if (!contentContainer) return;
 
-    const slideRect = currentSlide.getBoundingClientRect();
+    const slideRect = referenceSlide.getBoundingClientRect();
     const contentRect = contentContainer.getBoundingClientRect();
 
     if (!slideRect.width) return;
