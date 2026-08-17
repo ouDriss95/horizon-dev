@@ -1,6 +1,6 @@
 /**
  * Category Tabs Component
- * Handles tab switching, dynamic "SHOP ALL" link updates, and AJAX Add-To-Cart with cart drawer trigger.
+ * Handles tab switching, dynamic "SHOP ALL" link updates, and AJAX Add-To-Cart with cart drawer update & trigger.
  */
 if (!customElements.get('category-tabs-carousel')) {
   customElements.define('category-tabs-carousel', class CategoryTabsCarousel extends HTMLElement {
@@ -59,6 +59,16 @@ if (!customElements.get('category-tabs-carousel')) {
 
         try {
           const formData = new FormData(form);
+
+          // Collect section IDs that render cart components (e.g., cart-drawer-section)
+          const sectionIds = new Set(['cart-drawer-section']);
+          document.querySelectorAll('cart-items-component, [data-section-id]').forEach((item) => {
+            if (item.dataset?.sectionId) {
+              sectionIds.add(item.dataset.sectionId);
+            }
+          });
+          formData.append('sections', Array.from(sectionIds).join(','));
+
           const rootUrl = window.Shopify?.routes?.root || '/';
           const addUrl = `${rootUrl.replace(/\/$/, '')}/cart/add.js`;
 
@@ -75,13 +85,34 @@ if (!customElements.get('category-tabs-carousel')) {
             throw new Error('Could not add item to cart');
           }
 
+          const data = await response.json();
           button.textContent = 'ADDED!';
 
-          // Trigger Horizon cart drawer & dispatch cart update event
+          // Update DOM sections (Cart Drawer & Cart Components) from section rendering API response
+          let sectionsHTML = data.sections;
+
+          // Fallback fetch if section HTML was not included in response
+          if (!sectionsHTML || !sectionsHTML['cart-drawer-section']) {
+            try {
+              const fetchSectionsUrl = `${rootUrl.replace(/\/$/, '')}/?sections=cart-drawer-section`;
+              const sectionRes = await fetch(fetchSectionsUrl);
+              if (sectionRes.ok) {
+                sectionsHTML = await sectionRes.json();
+              }
+            } catch (e) {
+              console.warn('Fallback section fetch error:', e);
+            }
+          }
+
+          if (sectionsHTML) {
+            this.updateCartSections(sectionsHTML);
+          }
+
+          // Dispatch standard cart update event for Horizon theme listeners
           document.dispatchEvent(
             new CustomEvent('cart:lines-update', {
               bubbles: true,
-              detail: { action: 'add' }
+              detail: { action: 'add', sections: sectionsHTML, cart: data }
             })
           );
 
@@ -104,6 +135,28 @@ if (!customElements.get('category-tabs-carousel')) {
             button.disabled = false;
             button.textContent = originalText;
           }, 1500);
+        }
+      });
+    }
+
+    updateCartSections(sections) {
+      if (!sections) return;
+
+      Object.entries(sections).forEach(([sectionId, html]) => {
+        if (!html) return;
+
+        const target = document.getElementById(`shopify-section-${sectionId}`) ||
+                       document.querySelector(`[data-section-id="${sectionId}"]`);
+
+        if (target) {
+          const parser = new DOMParser();
+          const parsedDoc = parser.parseFromString(html, 'text/html');
+          const newContent = parsedDoc.getElementById(`shopify-section-${sectionId}`) ||
+                             parsedDoc.body.firstElementChild;
+
+          if (newContent) {
+            target.innerHTML = newContent.innerHTML;
+          }
         }
       });
     }
