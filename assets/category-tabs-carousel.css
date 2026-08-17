@@ -132,6 +132,7 @@
     grid-template-columns: repeat(1, 1fr);
     gap: 16px;
   }
+
   .category-tabs-carousel__title {
     font-size: 24px;
   }
@@ -157,9 +158,9 @@
 }
 
 .cat-card__image {
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: transform 0.3s ease;
 }
 
