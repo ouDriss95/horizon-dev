@@ -1,11 +1,12 @@
 /**
  * Category Tabs Component
- * Handles tab switching and dynamic "SHOP ALL" link target updates per active collection.
+ * Handles tab switching, dynamic "SHOP ALL" link updates, and AJAX Add-To-Cart with cart drawer trigger.
  */
 if (!customElements.get('category-tabs-carousel')) {
   customElements.define('category-tabs-carousel', class CategoryTabsCarousel extends HTMLElement {
     connectedCallback() {
       this.initTabs();
+      this.initAddToCart();
     }
 
     initTabs() {
@@ -39,6 +40,71 @@ if (!customElements.get('category-tabs-carousel')) {
             shopAllLink.classList.remove('is-hidden');
           }
         });
+      });
+    }
+
+    initAddToCart() {
+      this.addEventListener('submit', async (event) => {
+        const form = event.target;
+        if (!form || !form.classList.contains('cat-card__form')) return;
+
+        event.preventDefault();
+
+        const button = form.querySelector('.cat-card__button');
+        if (!button || button.disabled) return;
+
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = 'ADDING...';
+
+        try {
+          const formData = new FormData(form);
+          const rootUrl = window.Shopify?.routes?.root || '/';
+          const addUrl = `${rootUrl.replace(/\/$/, '')}/cart/add.js`;
+
+          const response = await fetch(addUrl, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+          });
+
+          if (!response.ok) {
+            throw new Error('Could not add item to cart');
+          }
+
+          button.textContent = 'ADDED!';
+
+          // Trigger Horizon cart drawer & dispatch cart update event
+          document.dispatchEvent(
+            new CustomEvent('cart:lines-update', {
+              bubbles: true,
+              detail: { action: 'add' }
+            })
+          );
+
+          // Open the cart drawer overlay
+          if (window.Shopify?.actions?.openCart) {
+            window.Shopify.actions.openCart();
+          } else {
+            const drawer = document.querySelector('theme-drawer#cart-drawer');
+            if (drawer?.open) {
+              drawer.open();
+            } else if (drawer) {
+              drawer.setAttribute('open', '');
+            }
+          }
+        } catch (error) {
+          console.error('AJAX Add to Cart error:', error);
+          button.textContent = 'ERROR';
+        } finally {
+          setTimeout(() => {
+            button.disabled = false;
+            button.textContent = originalText;
+          }, 1500);
+        }
       });
     }
   });
