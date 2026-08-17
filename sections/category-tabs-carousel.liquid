@@ -3,7 +3,8 @@
 
 {% liquid
   assign section_id = section.id
-  assign max_products = section.settings.max_products | default: 12
+  assign first_block = section.blocks | first
+  assign initial_shop_all_url = first_block.settings.collection.url | default: section.settings.shop_all_link
 %}
 
 <div
@@ -29,11 +30,14 @@
       <div class="category-tabs-carousel__subrow">
         <div class="category-tabs-carousel__tabs" role="tablist">
           {% for block in section.blocks %}
-            {% assign tab_name = block.settings.title | default: block.settings.collection.title | default: 'Category' %}
+            {% assign collection = block.settings.collection %}
+            {% assign tab_name = block.settings.title | default: collection.title | default: 'Category' %}
+            {% assign tab_url = collection.url | default: section.settings.shop_all_link %}
             <button
               type="button"
               class="category-tabs-carousel__tab-btn{% if forloop.first %} is-active{% endif %}"
               data-tab-target="{{ block.id }}"
+              data-collection-url="{{ tab_url }}"
               role="tab"
               aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
               {{ block.shopify_attributes }}
@@ -43,8 +47,11 @@
           {% endfor %}
         </div>
 
-        {% if section.settings.shop_all_link != blank %}
-          <a href="{{ section.settings.shop_all_link }}" class="category-tabs-carousel__shop-all">
+        {% if section.settings.show_shop_all %}
+          <a
+            href="{{ initial_shop_all_url }}"
+            class="category-tabs-carousel__shop-all{% if initial_shop_all_url == blank %} is-hidden{% endif %}"
+          >
             {{ section.settings.shop_all_text | default: 'SHOP ALL' | escape }}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -67,7 +74,7 @@
           <div class="category-tabs-carousel__grid-wrapper">
             <div class="category-tabs-carousel__grid">
               {% if collection != blank and collection.products.size > 0 %}
-                {% for product in collection.products limit: max_products %}
+                {% for product in collection.products limit: 4 %}
                   <div class="cat-card">
                     <div class="cat-card__media-wrapper">
                       {% if product.tags contains 'bestseller' or product.tags contains 'Best Seller' or forloop.index == 3 %}
@@ -119,8 +126,8 @@
                   </div>
                 {% endfor %}
               {% else %}
-                {% comment %} Placeholder items for Theme Editor demo {% endcomment %}
-                {% for i in (1..6) %}
+                {% comment %} Placeholder 4 items for Theme Editor demo {% endcomment %}
+                {% for i in (1..4) %}
                   <div class="cat-card">
                     <div class="cat-card__media-wrapper">
                       {% if i == 3 %}
@@ -149,29 +156,6 @@
                 {% endfor %}
               {% endif %}
             </div>
-
-            <!-- Floating Pagination Controls -->
-            <div class="category-tabs-carousel__controls">
-              <button
-                type="button"
-                class="category-tabs-carousel__control-btn category-tabs-carousel__control-btn--prev"
-                aria-label="Previous slide"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-              <span class="category-tabs-carousel__counter">1 / {{ collection.products.size | default: 6 }}</span>
-              <button
-                type="button"
-                class="category-tabs-carousel__control-btn category-tabs-carousel__control-btn--next"
-                aria-label="Next slide"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
           </div>
         </div>
       {% endfor %}
@@ -181,7 +165,7 @@
 
 {% schema %}
 {
-  "name": "Category Tabs Carousel",
+  "name": "Category Tabs",
   "tag": "section",
   "class": "section-category-tabs-carousel",
   "settings": [
@@ -214,6 +198,12 @@
       "default": "Shop by categories"
     },
     {
+      "type": "checkbox",
+      "id": "show_shop_all",
+      "label": "Show 'Shop all' link",
+      "default": true
+    },
+    {
       "type": "text",
       "id": "shop_all_text",
       "label": "'Shop all' button label",
@@ -222,16 +212,7 @@
     {
       "type": "url",
       "id": "shop_all_link",
-      "label": "'Shop all' link target"
-    },
-    {
-      "type": "range",
-      "id": "max_products",
-      "min": 4,
-      "max": 24,
-      "step": 1,
-      "default": 12,
-      "label": "Max products per category"
+      "label": "Fallback 'Shop all' link target"
     },
     {
       "type": "range",
@@ -280,7 +261,7 @@
   ],
   "presets": [
     {
-      "name": "Category Tabs Carousel",
+      "name": "Category Tabs",
       "blocks": [
         {
           "type": "collection_tab",

@@ -1,4 +1,4 @@
-/* Category Tabs Carousel Section Styles */
+/* Category Tabs Section Styles */
 
 .category-tabs-carousel {
   position: relative;
@@ -94,7 +94,11 @@
   opacity: 0.7;
 }
 
-/* Panel & Carousel */
+.category-tabs-carousel__shop-all.is-hidden {
+  display: none;
+}
+
+/* Panel & Grid */
 .category-tabs-carousel__panel {
   display: none;
   position: relative;
@@ -111,30 +115,21 @@
 
 .category-tabs-carousel__grid {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc(25% - 18px);
+  grid-template-columns: repeat(4, 1fr);
   gap: 24px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding-bottom: 40px;
-}
-
-.category-tabs-carousel__grid::-webkit-scrollbar {
-  display: none;
+  width: 100%;
 }
 
 @media (max-width: 1024px) {
   .category-tabs-carousel__grid {
-    grid-auto-columns: calc(33.333% - 16px);
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .category-tabs-carousel__grid {
-    grid-auto-columns: calc(50% - 12px);
+    grid-template-columns: repeat(1, 1fr);
     gap: 16px;
   }
   .category-tabs-carousel__title {
@@ -142,15 +137,8 @@
   }
 }
 
-@media (max-width: 480px) {
-  .category-tabs-carousel__grid {
-    grid-auto-columns: 85%;
-  }
-}
-
 /* Custom Product Card */
 .cat-card {
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -258,50 +246,4 @@
 .cat-card__button:hover {
   background: #111111;
   color: #ffffff;
-}
-
-/* Floating Pagination Controls */
-.category-tabs-carousel__controls {
-  position: absolute;
-  bottom: 0px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #222222;
-  color: #ffffff;
-  border-radius: 20px;
-  padding: 6px 14px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  z-index: 10;
-}
-
-.category-tabs-carousel__control-btn {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  cursor: pointer;
-  padding: 2px 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.8;
-  transition: opacity 0.2s ease;
-}
-
-.category-tabs-carousel__control-btn:hover:not(:disabled) {
-  opacity: 1;
-}
-
-.category-tabs-carousel__control-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.category-tabs-carousel__counter {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  white-space: nowrap;
 }
