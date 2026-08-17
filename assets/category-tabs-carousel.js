@@ -1,6 +1,6 @@
 /**
  * Category Tabs Component
- * Handles tab switching, dynamic "SHOP ALL" link updates, and AJAX Add-To-Cart with cart drawer update & trigger.
+ * Handles tab switching, dynamic "SHOP ALL" link updates, AJAX Add-To-Cart, and header cart bubble count updates.
  */
 if (!customElements.get('category-tabs-carousel')) {
   customElements.define('category-tabs-carousel', class CategoryTabsCarousel extends HTMLElement {
@@ -108,13 +108,36 @@ if (!customElements.get('category-tabs-carousel')) {
             this.updateCartSections(sectionsHTML);
           }
 
+          // Fetch full cart object to get total item count for header cart icon update
+          let totalCount = 0;
+          try {
+            const cartUrl = `${rootUrl.replace(/\/$/, '')}/cart.js`;
+            const cartRes = await fetch(cartUrl);
+            if (cartRes.ok) {
+              const fullCart = await cartRes.json();
+              totalCount = fullCart.item_count || 0;
+            }
+          } catch (e) {
+            console.warn('Cart count fetch error:', e);
+          }
+
+          // Create event promise for Horizon's CartIcon component
+          const eventPromise = Promise.resolve({
+            cart: { totalQuantity: totalCount },
+            detail: { itemCount: totalCount }
+          });
+
           // Dispatch standard cart update event for Horizon theme listeners
           document.dispatchEvent(
             new CustomEvent('cart:lines-update', {
               bubbles: true,
-              detail: { action: 'add', sections: sectionsHTML, cart: data }
+              detail: { action: 'add', sections: sectionsHTML, cart: data, itemCount: totalCount },
+              promise: eventPromise
             })
           );
+
+          // Update header cart icon & bubble count directly in DOM
+          this.updateHeaderCartIcon(totalCount);
 
           // Open the cart drawer overlay
           if (window.Shopify?.actions?.openCart) {
@@ -158,6 +181,24 @@ if (!customElements.get('category-tabs-carousel')) {
             target.innerHTML = newContent.innerHTML;
           }
         }
+      });
+    }
+
+    updateHeaderCartIcon(totalCount) {
+      document.querySelectorAll('cart-icon').forEach((cartIconEl) => {
+        const bubbleCount = cartIconEl.querySelector('[ref="cartBubbleCount"], .cart-bubble__text-count, [data-testid="cart-bubble"]');
+        const bubble = cartIconEl.querySelector('[ref="cartBubble"], .cart-bubble');
+
+        if (bubbleCount) {
+          bubbleCount.textContent = totalCount > 0 ? (totalCount < 100 ? String(totalCount) : '') : '';
+          bubbleCount.classList.toggle('hidden', totalCount === 0);
+        }
+
+        if (bubble) {
+          bubble.classList.toggle('visually-hidden', totalCount === 0);
+        }
+
+        cartIconEl.classList.toggle('header-actions__cart-icon--has-cart', totalCount > 0);
       });
     }
   });
